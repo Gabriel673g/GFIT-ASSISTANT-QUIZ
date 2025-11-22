@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Protocolo GFIT - Diagnóstico Oficial</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Marked.js -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        gfit: {
+                            green: '#22c55e', 
+                            dark: '#050505',
+                            panel: '#111827',
+                            red: '#ef4444'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Montserrat', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'glow-green': '0 0 20px rgba(34, 197, 94, 0.3)',
+                        'glow-red': '0 0 20px rgba(239, 68, 68, 0.2)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* --- CORREÇÃO CRÍTICA PARA WIX STUDIO --- */
+        html { 
+            scroll-behavior: smooth; 
+            /* Remove barras de rolagem padrão */
+            scrollbar-width: none; 
+            -ms-overflow-style: none;
+        }
+        
+        html::-webkit-scrollbar { 
+            display: none; 
+        }
+
+        html, body {
+            margin: 0; padding: 0; 
+            width: 100%; 
+            height: auto !important; /* Importante para o Wix não forçar altura */
+            min-height: 0 !important; /* Remove obrigação de 100vh */
+            overflow-x: hidden;
+            background-color: #050505;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            color: #ffffff;
+            /* Fundo fixo para não dar bug visual ao rolar */
+            background-image: radial-gradient(circle at center top, #0f172a 0%, #000000 100%);
+            background-attachment: fixed; 
+            background-size: cover;
+            display: flex; flex-direction: column; align-items: center;
+            padding-bottom: 20px; /* Padding reduzido */
+        }
+        
+        /* Container Principal Otimizado */
+        .app-container {
+            width: 100%; max-width: 800px; margin: 0 auto;
+            position: relative; background: transparent;
+            display: flex; flex-direction: column;
+        }
+
+        /* Desktop Container - Ajustado */
+        @media (min-width: 768px) {
+            .app-container {
+                background-color: rgba(17, 24, 39, 0.95);
+                border: 1px solid #1f2937;
+                border-radius: 1.5rem;
+                margin-top: 1rem; margin-bottom: 1rem;
+                box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+                padding-bottom: 1rem;
+            }
+        }
+
+        /* Classes Utilitárias do Design Original */
+        .gfit-green { color: #22c55e; }
+        .bg-gfit-green { background-color: #22c55e; }
+        .border-gfit-green { border-color: #22c55e; }
+        
+        /* Animações */
+        .fade-in { animation: fadeIn 0.6s ease-out forwards; opacity: 0; }
+        .slide-up { animation: slideUp 0.5s ease-out forwards; opacity: 0; transform: translateY(20px); }
+        .pulse-btn { animation: pulseGreen 2s infinite; }
+        
+        @keyframes fadeIn { to { opacity: 1; } }
+        @keyframes slideUp { to { opacity: 1; transform: translateY(0); } }
+        @keyframes pulseGreen {
+            0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(34, 197, 94, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+        }
+
+        .progress-glow { box-shadow: 0 0 15px #22c55e; }
+        .option-card { transition: all 0.2s ease; }
+        .option-card:active { transform: scale(0.98); background-color: #1f2937; }
+        .option-card.selected { border-color: #22c55e; background-color: rgba(34, 197, 94, 0.1); }
+        
+        .logo-float { animation: float 6s ease-in-out infinite; }
+        @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-10px); } }
+
+        /* Scroll Horizontal */
+        .testimonial-scroll {
+            display: flex; overflow-x: auto; gap: 1rem; padding-bottom: 1rem;
+            scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; 
+            scrollbar-width: none; /* Firefox */
+        }
+        .testimonial-scroll::-webkit-scrollbar { display: none; } /* Chrome */
+        
+        .testimonial-card {
+            min-width: 280px; scroll-snap-align: center;
+            background: #111827; border-radius: 1rem; padding: 1.5rem;
+            border: 1px solid #374151;
+        }
+
+        /* Notificação Toast - Ajustada para iFrame */
+        .social-toast {
+            position: fixed; 
+            bottom: 10px; /* Mais próximo da borda */
+            left: 50%; /* Centraliza horizontalmente em telas pequenas */
+            transform: translateX(-50%) translateY(150%);
+            width: 95%; max-width: 400px;
+            background: rgba(17, 24, 39, 0.95);
+            border: 1px solid #374151;
+            border-left: 4px solid #22c55e;
+            padding: 10px 14px;
+            border-radius: 10px;
+            display: flex; align-items: center; gap: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 50;
+            backdrop-filter: blur(8px);
+            pointer-events: none;
+        }
+        
+        @media (min-width: 768px) {
+            .social-toast {
+                left: 20px;
+                transform: translateY(150%); /* Volta comportamento padrão desktop */
+                width: auto;
+            }
+            .social-toast.show { transform: translateY(0); }
+        }
+        
+        /* Comportamento mobile centralizado */
+        @media (max-width: 767px) {
+            .social-toast.show { transform: translateX(-50%) translateY(0); }
+        }
+        
+        /* Ajuste para quando o Sticky CTA aparecer */
+        body.has-sticky-cta .social-toast {
+            bottom: 90px; /* Sobe para não ficar atrás do botão */
+        }
+
+        .ai-content strong { color: #22c55e; font-weight: 700; }
+        .timeline-item { border-left: 2px solid #374151; padding-left: 1.5rem; padding-bottom: 1.5rem; position: relative; }
+        .timeline-item:last-child { border-left: 2px solid transparent; }
+        .timeline-dot { position: absolute; left: -0.4rem; top: 0; width: 0.8rem; height: 0.8rem; border-radius: 50%; background: #22c55e; box-shadow: 0 0 10px rgba(34,197,94,0.5); }
+
+        .content-locked { position: relative; overflow: hidden; }
+        .content-locked::after {
+            content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to bottom, rgba(17, 24, 39, 0) 0%, rgba(17, 24, 39, 1) 90%);
+            backdrop-filter: blur(2px);
+        }
+
+        /* Score Gauge */
+        .score-circle {
+            width: 120px; height: 120px; border-radius: 50%;
+            background: conic-gradient(#ef4444 var(--score), #374151 0deg);
+            display: flex; align-items: center; justify-content: center;
+            position: relative; margin: 0 auto;
+            box-shadow: 0 0 30px rgba(239, 68, 68, 0.3);
+        }
+        .score-inner {
+            width: 100px; height: 100px; background: #111827; border-radius: 50%;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 10;
+        }
+
+        /* Sticky CTA - Ajustado para iFrame */
+        #sticky-cta {
+            position: fixed; bottom: 10px; left: 50%;
+            transform: translateX(-50%) translateY(200%);
+            width: 95%; max-width: 500px; z-index: 9998;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        #sticky-cta.visible { transform: translateX(-50%) translateY(0); }
+        
+        /* Classes auxiliares */
+        .bg-question-placeholder { background-color: #1f2937; }
+    </style>
+</head>
+<body>
+
+    <!-- NOTIFICAÇÃO DE VENDA FLUTUANTE -->
+    <div id="social-notification" class="social-toast">
+        <div class="relative shrink-0">
+            <img id="notif-img" src="" onerror="this.src='https://cdn-icons-png.flaticon.com/512/149/149071.png'" class="w-10 h-10 rounded-full border-2 border-gray-700 object-cover">
+            <div class="absolute -bottom-1 -right-1 bg-gfit-green rounded-full p-1 border border-gray-800">
+                <i class="fa-solid fa-check text-[8px] text-black font-bold"></i>
+            </div>
+        </div>
+        <div>
+            <p class="text-xs text-white font-bold"><span id="notif-name">Nome</span></p>
+            <p class="text-[10px] text-gray-400">Ativou o <span class="text-gfit-green font-bold">Plano GFIT</span></p>
+            <p class="text-[9px] text-gray-500 mt-0.5">Há <span id="notif-time"></span> minutos</p>
+        </div>
+    </div>
+
+    <!-- BOTÃO STICKY -->
+    <div id="sticky-cta">
+        <a href="https://pay.kirvano.com/35dfbd39-3bcd-4b2e-b0e1-f5858642b544" target="_blank" class="flex items-center justify-between bg-gfit-green hover:bg-green-400 text-black font-black py-3 px-5 rounded-xl shadow-2xl shadow-green-900/50 border-2 border-white/20 transition-all active:scale-95">
+            <span class="flex flex-col leading-none">
+                <span class="text-[10px] uppercase tracking-widest opacity-80">Desbloquear Plano</span>
+                <span class="text-lg">COMEÇAR AGORA</span>
+            </span>
+            <i class="fa-solid fa-arrow-right text-xl bg-black/10 p-2 rounded-full"></i>
+        </a>
+    </div>
+
+    <!-- BARRA DE PROGRESSO -->
+    <div class="fixed top-0 left-0 w-full h-1.5 bg-gray-900 z-[9999]">
+        <div id="progress-bar" class="h-full bg-gfit-green progress-glow transition-all duration-500" style="width: 0%"></div>
+    </div>
+
+    <!-- CONTAINER PRINCIPAL -->
+    <div class="app-container">
+        
+        <!-- HEADER -->
+        <div class="p-4 text-center border-b border-gray-800 flex justify-between items-center bg-black/40 shrink-0 sticky top-0 z-50 backdrop-blur-md">
+            <div class="text-left flex items-center gap-3">
+                <div class="w-10 h-10 md:w-12 md:h-12 rounded-full bg-gray-800 border border-gray-700 flex items-center justify-center overflow-hidden relative shrink-0">
+                    <!-- Logo com Fallback -->
+                    <img src="https://i.postimg.cc/BjSBPzVN/Gfit-ASsistant-1.png" onerror="this.onerror=null; this.src='https://cdn-icons-png.flaticon.com/512/4712/4712035.png'; this.style.padding='6px'" alt="Logo GFIT" class="w-full h-full object-cover">
+                </div>
+                <div>
+                    <h2 class="text-base md:text-lg font-black tracking-tighter text-white leading-none">GFIT <span class="text-gfit-green">ASSISTANT</span></h2>
+                    <p class="text-[9px] text-gray-400 uppercase tracking-widest leading-none mt-1">IA Health Protocol</p>
+                </div>
+            </div>
+            <div class="text-right">
+                <div class="bg-green-500/10 text-gfit-green text-[10px] font-bold px-3 py-1 rounded-full border border-green-500/20 flex items-center gap-2 animate-pulse">
+                    <i class="fa-solid fa-microchip"></i> Gemini AI
+                </div>
+            </div>
+        </div>
+
+        <!-- ÁREA DE CONTEÚDO -->
+        <div id="main-content" class="p-4 md:p-8 flex-1">
+
+            <!-- TELA 1: CAPA ATRATIVA -->
+            <div id="step-start" class="flex flex-col items-center text-center justify-center py-8 w-full">
+                
+                <div class="relative mb-8 group logo-float">
+                    <div class="absolute -inset-12 bg-gfit-green/20 rounded-full blur-3xl opacity-30 animate-pulse"></div>
+                    <div class="relative w-44 h-44 md:w-52 md:h-52 flex items-center justify-center">
+                        <img src="https://i.postimg.cc/BjSBPzVN/Gfit-ASsistant-1.png" onerror="this.src='https://cdn-icons-png.flaticon.com/512/4712/4712035.png'" class="w-full h-full object-contain drop-shadow-2xl transform transition-transform hover:scale-105 duration-500">
+                    </div>
+                </div>
+                
+                <h1 class="text-3xl md:text-5xl font-black mb-4 leading-tight text-white px-2">
+                    O Fim do <span class="text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-emerald-600">Efeito Sanfona.</span>
+                </h1>
+                
+                <p class="text-gray-300 text-base md:text-lg mb-8 max-w-lg mx-auto leading-relaxed px-4 font-medium">
+                    A maioria falha porque segue dietas genéricas. Deixe nossa IA analisar seu metabolismo e criar o plano <strong>exato</strong> para o seu corpo em 60 segundos.
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 w-full max-w-2xl mb-10">
+                    <div class="bg-gray-800/50 p-4 rounded-xl border border-gray-700 flex flex-col items-center gap-2 hover:bg-gray-800 transition-colors">
+                        <i class="fa-brands fa-whatsapp text-3xl text-gfit-green mb-1"></i>
+                        <h3 class="font-bold text-white">Tudo no WhatsApp</h3>
+                        <p class="text-xs text-gray-400">Zero apps complicados.</p>
+                    </div>
+                    <div class="bg-gray-800/50 p-4 rounded-xl border border-gray-700 flex flex-col items-center gap-2 hover:bg-gray-800 transition-colors">
+                        <i class="fa-solid fa-camera text-3xl text-gfit-green mb-1"></i>
+                        <h3 class="font-bold text-white">Foto do Prato</h3>
+                        <p class="text-xs text-gray-400">A IA diz se pode comer.</p>
+                    </div>
+                    <div class="bg-gray-800/50 p-4 rounded-xl border border-gray-700 flex flex-col items-center gap-2 hover:bg-gray-800 transition-colors">
+                        <i class="fa-solid fa-brain text-3xl text-gfit-green mb-1"></i>
+                        <h3 class="font-bold text-white">100% Personalizado</h3>
+                        <p class="text-xs text-gray-400">Feito para VOCÊ.</p>
+                    </div>
+                </div>
+                
+                <button onclick="window.startQuiz()" class="w-full md:w-auto bg-gfit-green hover:bg-white hover:scale-105 text-black font-black py-5 px-16 rounded-2xl text-xl shadow-[0_0_40px_rgba(34,197,94,0.3)] transition-all active:scale-95 pulse-btn flex items-center justify-center gap-3">
+                    <i class="fa-solid fa-fingerprint"></i> INICIAR DIAGNÓSTICO GRATUITO
+                </button>
+                <p class="mt-4 text-[10px] text-gray-500 uppercase tracking-widest">Mais de 15.000 vidas transformadas</p>
+            </div>
+
+            <!-- TELA 2: QUIZ -->
+            <div id="step-quiz" class="hidden flex flex-col justify-center max-w-2xl mx-auto w-full pb-4">
+                <!-- IMAGEM DA PERGUNTA -->
+                <div id="question-image-container" class="relative w-full aspect-video md:aspect-auto md:max-h-60 overflow-hidden rounded-xl mb-6 bg-gray-900 border border-gray-800 flex items-center justify-center min-h-[25vh] bg-question-placeholder slide-up bg-gray-700">
+                    <img id="question-image" src="" onerror="this.onerror=null; this.style.display='none'" class="absolute inset-0 w-full h-full object-cover opacity-80 transition-opacity duration-500" alt="Imagem da pergunta">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent z-10"></div>
+                </div>
+
+                <div class="mb-6 text-center md:text-left relative z-20">
+                    <span class="text-gfit-green text-xs font-bold tracking-widest uppercase mb-2 block">Etapa <span id="step-number">1</span> de <span id="total-steps">8</span></span>
+                    <h3 id="question-title" class="text-2xl md:text-3xl font-bold mb-2 text-white slide-up leading-tight"></h3>
+                    <p id="question-subtitle" class="text-gray-400 text-sm md:text-base slide-up" style="animation-delay: 0.1s;"></p>
+                </div>
+                <div id="options-grid" class="grid gap-3 slide-up w-full relative z-20" style="animation-delay: 0.2s;"></div>
+            </div>
+
+            <!-- TELA 3: LOADING -->
+            <div id="step-loading" class="hidden bg-gray-900/90 fixed inset-0 z-[100] flex flex-col items-center justify-center text-center p-8 backdrop-blur-xl">
+                <div class="relative w-32 h-32 mb-8 flex items-center justify-center">
+                    <div class="absolute inset-0 border-4 border-gray-800 rounded-full"></div>
+                    <div class="absolute inset-0 border-4 border-gfit-green rounded-full border-t-transparent animate-spin"></div>
+                    <div class="w-20 h-20 rounded-full overflow-hidden flex items-center justify-center">
+                        <img src="https://i.postimg.cc/BjSBPzVN/Gfit-ASsistant-1.png" class="w-full h-full object-contain animate-pulse">
+                    </div>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-2">Gemini Analisando Perfil...</h3>
+                <div class="w-full max-w-xs bg-gray-800 rounded-full h-3 mb-6 overflow-hidden border border-gray-700">
+                    <div id="loading-bar" class="bg-gfit-green h-full w-0 transition-all duration-[4000ms] ease-out"></div>
+                </div>
+                <p id="loading-log" class="text-green-400 font-mono text-xs opacity-80">Conectando API...</p>
+            </div>
+
+            <!-- TELA 4: RESULTADO -->
+            <div id="step-result" class="hidden fade-in pb-10">
+                
+                <!-- SCORE -->
+                <div class="mb-8 text-center">
+                    <p class="text-xs text-gray-400 uppercase tracking-widest mb-4">Eficiência Metabólica Atual:</p>
+                    <div class="score-circle" id="score-circle">
+                        <div class="score-inner">
+                            <span class="text-3xl font-black text-red-500 leading-none" id="score-value">--</span>
+                            <span class="text-[9px] text-gray-500 uppercase font-bold">Crítico</span>
+                        </div>
+                    </div>
+                    <p class="text-xs text-red-400 mt-3 max-w-xs mx-auto leading-relaxed"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Seu metabolismo está operando abaixo do ideal devido aos hábitos relatados.</p>
+                </div>
+
+                <!-- Timer -->
+                <div class="bg-gradient-to-r from-red-900/40 to-transparent border-l-4 border-red-500 p-3 mb-6 flex items-center gap-3 animate-pulse rounded-r-lg">
+                    <i class="fa-solid fa-stopwatch text-red-400 text-xl"></i>
+                    <div>
+                        <p class="text-red-100 text-xs font-bold uppercase">Oferta de Resgate Metabólico</p>
+                        <p class="text-white text-sm font-bold">Expira em: <span id="timer" class="font-mono text-red-400">15:00</span></p>
+                    </div>
+                </div>
+
+                <!-- DIAGNÓSTICO -->
+                <div class="mb-8">
+                    <div class="mb-4 p-5 bg-red-950/40 border border-red-900/50 rounded-xl relative overflow-hidden">
+                        <h4 class="text-red-400 font-bold text-sm uppercase tracking-wider mb-3 flex items-center gap-2 border-b border-red-900/50 pb-2">
+                            <i class="fa-solid fa-triangle-exclamation"></i> O Problema
+                        </h4>
+                        <div id="ai-alert-content" class="text-gray-300 text-sm leading-relaxed ai-content font-medium"></div>
+                    </div>
+
+                    <div class="p-6 bg-gradient-to-br from-green-900/40 to-emerald-900/20 border border-gfit-green/40 rounded-xl relative overflow-hidden shadow-[0_0_30px_rgba(34,197,94,0.1)] transform transition-all hover:scale-[1.01]">
+                        <div class="absolute -top-10 -right-10 w-32 h-32 bg-gfit-green/20 rounded-full blur-3xl"></div>
+                        <h4 class="text-gfit-green font-black text-lg uppercase tracking-wide mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-check-circle"></i> A Solução GFIT
+                        </h4>
+                        <div id="ai-solution-content" class="text-white text-sm md:text-base font-medium leading-relaxed ai-content relative z-10"></div>
+                        <div class="mt-4 flex gap-2">
+                            <span class="text-[10px] bg-black/30 text-gfit-green px-2 py-1 rounded border border-gfit-green/20"><i class="fa-brands fa-whatsapp mr-1"></i> Suporte 24h</span>
+                            <span class="text-[10px] bg-black/30 text-gfit-green px-2 py-1 rounded border border-gfit-green/20"><i class="fa-solid fa-robot mr-1"></i> IA Nutri</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Timeline -->
+                <div class="bg-black/30 rounded-xl p-5 border border-gray-800 mb-6">
+                     <p class="text-xs text-gray-400 mb-4 uppercase tracking-widest font-bold flex items-center gap-2"><i class="fa-solid fa-chart-line"></i> Sua Evolução Estimada:</p>
+                     <div id="ai-timeline-container" class="ml-2 space-y-1"></div>
+                </div>
+
+                <!-- TEASER REFEIÇÃO -->
+                <div class="bg-black/30 rounded-xl p-5 border border-gray-800 mb-8">
+                    <p class="text-xs text-gray-400 mb-3 uppercase tracking-widest font-bold">Amostra do Plano Alimentar:</p>
+                    <button onclick="window.generateMealSample()" id="btn-meal-sample" class="w-full py-3 bg-gray-800 hover:bg-gray-700 border border-gray-600 rounded-lg text-xs font-bold text-white flex items-center justify-center gap-2 transition-all shadow-lg group">
+                        <i class="fa-solid fa-utensils text-gfit-green group-hover:rotate-12 transition-transform"></i> VER EXEMPLO DE REFEIÇÃO
+                    </button>
+                    <div id="meal-result-area" class="hidden mt-3 bg-green-900/10 p-3 rounded border-l-2 border-gfit-green text-xs text-gray-300 italic ai-content"></div>
+                </div>
+
+                <!-- Prova Social -->
+                <div class="mb-10 mt-4 border-t border-gray-800 pt-6">
+                    <h3 class="text-white font-bold text-sm uppercase tracking-wider mb-4 flex items-center gap-2 px-1">
+                        <i class="fa-solid fa-star text-yellow-400"></i> Resultados Reais
+                    </h3>
+                    <div class="testimonial-scroll custom-scrollbar pb-4">
+                        <div class="testimonial-card">
+                            <div class="flex items-center gap-3 mb-3">
+                                <img src="https://randomuser.me/api/portraits/men/32.jpg" class="w-10 h-10 rounded-full border border-gray-600" onerror="this.src='https://cdn-icons-png.flaticon.com/512/149/149071.png'">
+                                <div><p class="text-sm font-bold text-white">Carlos M.</p><div class="text-yellow-400 text-xs">★★★★★</div></div>
+                            </div>
+                            <p class="text-gray-400 text-xs italic">"Eu achava que tinha metabolismo lento, mas estava comendo errado. Perdi 8kg em 40 dias com o GFIT."</p>
+                        </div>
+                        <div class="testimonial-card">
+                            <div class="flex items-center gap-3 mb-3">
+                                <img src="https://randomuser.me/api/portraits/women/44.jpg" class="w-10 h-10 rounded-full border border-gray-600" onerror="this.src='https://cdn-icons-png.flaticon.com/512/149/149071.png'">
+                                <div><p class="text-sm font-bold text-white">Fernanda L.</p><div class="text-yellow-400 text-xs">★★★★★</div></div>
+                            </div>
+                            <p class="text-gray-400 text-xs italic">"O melhor é poder mandar foto do prato no almoço de domingo e a IA me ajudar a não jacar."</p>
+                        </div>
+                         <div class="testimonial-card">
+                            <div class="flex items-center gap-3 mb-3">
+                                <img src="https://randomuser.me/api/portraits/men/51.jpg" class="w-10 h-10 rounded-full border border-gray-600" onerror="this.src='https://cdn-icons-png.flaticon.com/512/149/149071.png'">
+                                <div><p class="text-sm font-bold text-white">Ricardo T.</p><div class="text-yellow-400 text-xs">★★★★★</div></div>
+                            </div>
+                            <p class="text-gray-400 text-xs italic">"Meu médico ficou impressionado com minha evolução. Hoje controlo melhor minha saúde."</p>
+                        </div>
+                        <div class="testimonial-card">
+                            <div class="flex items-center gap-3 mb-3">
+                                <img src="https://randomuser.me/api/portraits/women/34.jpg" class="w-10 h-10 rounded-full border border-gray-600" onerror="this.src='https://cdn-icons-png.flaticon.com/512/149/149071.png'">
+                                <div><p class="text-sm font-bold text-white">Camila T.</p><div class="text-yellow-400 text-xs">★★★★★</div></div>
+                            </div>
+                            <p class="text-gray-400 text-xs italic">"O suporte 24h faz toda a diferença. Até de madrugada consegui ajuda quando estava ansiosa."</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- OFERTA -->
+                <div id="offer-card" class="relative transform transition-all duration-300 mb-8">
+                    <div class="absolute -inset-0.5 bg-gradient-to-b from-gfit-green to-transparent rounded-2xl blur opacity-20"></div>
+                    
+                    <div class="relative bg-gray-900 border border-gray-700 rounded-2xl p-6 overflow-hidden text-center">
+                        <div class="inline-block bg-gfit-green text-black text-[10px] font-bold px-3 py-1 rounded-full mb-4 shadow-lg">
+                            PLANO PREMIUM MENSAL
+                        </div>
+
+                        <h3 class="text-2xl font-black text-white mb-1">GFIT ASSISTANT™</h3>
+                        <p class="text-gray-400 text-xs mb-6">Sua Transformação Completa em um App</p>
+
+                        <div class="text-left bg-gray-800/50 rounded-xl p-4 mb-6 border border-gray-700">
+                            <p class="text-xs font-bold text-white uppercase mb-3 border-b border-gray-700 pb-2"><i class="fa-solid fa-gift text-gfit-green mr-1"></i> Acesso Imediato a:</p>
+                            <div class="grid grid-cols-1 gap-2">
+                                <div class="flex items-center text-sm text-gray-300"><i class="fa-solid fa-check text-gfit-green w-5 shrink-0"></i> <strong>Personal Trainer & Nutri</strong> (No WhatsApp)</div>
+                                <div class="flex items-center text-sm text-gray-300"><i class="fa-solid fa-check text-gfit-green w-5 shrink-0"></i> <strong>Análise de Pratos</strong> (Envie a foto e saiba se pode comer)</div>
+                                <div class="flex items-center text-sm text-gray-300"><i class="fa-solid fa-check text-gfit-green w-5 shrink-0"></i> <strong>Correção de Postura</strong> (Envie vídeo do exercício)</div>
+                                <div class="flex items-center text-sm text-gray-300"><i class="fa-solid fa-check text-gfit-green w-5 shrink-0"></i> <strong>Cardápios Flexíveis</strong> (Com receitas fáceis e baratas)</div>
+                                <div class="flex items-center text-sm text-gray-300"><i class="fa-solid fa-check text-gfit-green w-5 shrink-0"></i> <strong>Lista de Compras Semanal</strong> (Economize no mercado)</div>
+                                <div class="flex items-center text-sm text-gray-300"><i class="fa-solid fa-check text-gfit-green w-5 shrink-0"></i> <strong>Análise de Exames</strong> (A IA lê seus exames de sangue)</div>
+                                <div class="flex items-center text-sm text-gray-300"><i class="fa-solid fa-check text-gfit-green w-5 shrink-0"></i> <strong>Suporte 24h</strong> (Tire dúvidas de madrugada)</div>
+                                <div class="flex items-center text-sm text-gray-300"><i class="fa-solid fa-check text-gfit-green w-5 shrink-0"></i> <strong>Treinos em Casa ou Academia</strong> (Você escolhe)</div>
+                            </div>
+                        </div>
+
+                        <div class="bg-black/40 rounded-xl p-5 mb-6 border border-gray-800">
+                            <p class="text-gray-500 line-through text-xs mb-1">De R$ 97,00 por</p>
+                            <div class="flex items-center justify-center gap-2">
+                                <span class="text-5xl font-black text-white tracking-tighter">R$ 29,90</span>
+                                <span class="text-gray-400 text-sm font-bold self-end mb-2">/mês</span>
+                            </div>
+                            <p class="text-[10px] text-gfit-green mt-2 font-bold bg-green-900/20 inline-block px-2 py-1 rounded">Menos de R$ 0,99 por dia</p>
+                        </div>
+                        
+                        <div class="flex flex-wrap justify-center gap-2 mb-6">
+                             <span class="text-[10px] bg-gray-800 text-gray-300 px-2 py-1 rounded border border-gray-700 flex items-center gap-1">
+                                <i class="fa-brands fa-pix text-gfit-green"></i> 8% OFF Pix
+                            </span>
+                            <span class="text-[10px] bg-gray-800 text-gray-300 px-2 py-1 rounded border border-gray-700 flex items-center gap-1">
+                                <i class="fa-regular fa-credit-card text-blue-400"></i> 6x Sem Juros
+                            </span>
+                        </div>
+
+                        <a href="https://pay.kirvano.com/35dfbd39-3bcd-4b2e-b0e1-f5858642b544" target="_blank" class="block w-full bg-gfit-green hover:bg-white hover:text-black text-black font-black py-5 rounded-xl text-xl uppercase transition-all shadow-[0_0_30px_rgba(34,197,94,0.4)] active:scale-95 group relative overflow-hidden">
+                            <span class="relative z-10 flex items-center justify-center gap-2">
+                                DESBLOQUEAR AGORA <i class="fa-solid fa-lock-open ml-1"></i>
+                            </span>
+                        </a>
+
+                        <div class="mt-4 flex justify-center gap-4 text-[10px] text-gray-500 font-medium">
+                            <span class="flex items-center"><i class="fa-solid fa-shield-halved mr-1"></i> Compra Segura</span>
+                            <span class="flex items-center"><i class="fa-solid fa-rotate-left mr-1"></i> 7 Dias de Garantia</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAQ -->
+                <div class="mt-4 text-center border-t border-gray-800 pt-6 pb-8">
+                    <p class="text-gray-500 text-xs mb-4">Dúvidas? Pergunte à IA:</p>
+                    <div class="flex flex-wrap justify-center gap-2">
+                        <button onclick="window.askGemini('Qual treino para perder barriga?')" class="text-[10px] border border-gray-700 bg-gray-800 px-3 py-2 rounded-full text-gray-300 hover:border-gfit-green hover:text-white transition-colors">"Treino para secar?"</button>
+                        <button onclick="window.askGemini('Receita low carb fácil')" class="text-[10px] border border-gray-700 bg-gray-800 px-3 py-2 rounded-full text-gray-300 hover:border-gfit-green hover:text-white transition-colors">"Receita fácil?"</button>
+                         <button onclick="window.askGemini('Como a IA analisa exames?')" class="text-[10px] border border-gray-700 bg-gray-800 px-3 py-2 rounded-full text-gray-300 hover:border-gfit-green hover:text-white transition-colors">"Analisa Exames?"</button>
+                        <button onclick="window.askGemini('Funciona para quem não tem tempo?')" class="text-[10px] border border-gray-700 bg-gray-800 px-3 py-2 rounded-full text-gray-300 hover:border-gfit-green hover:text-white transition-colors">"Não tenho tempo"</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPT LÓGICA -->
+    <script>
+        const apiKey = ""; // Insira sua API Key aqui
+        let aiDiagnosisText = "";
+        let aiTimelineText = "";
+        let metabolicScore = 0;
+        
+        // --- PERGUNTAS ---
+        const questions = [
+            { id: 'gender', title: "Qual seu gênero?", subtitle: "Para cálculo metabólico basal.", image: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=800&q=80", layout: 'grid-img', options: [ { label: "Masculino", img: "https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=400&q=80", value: "male" }, { label: "Feminino", img: "https://images.unsplash.com/photo-1541534741688-6078c6bfb5c5?auto=format&fit=crop&w=400&q=80", value: "female" } ] },
+            { id: 'age', title: "Qual sua faixa etária?", subtitle: "Importante para hormônios.", image: "https://images.pexels.com/photos/3823039/pexels-photo-3823039.jpeg?auto=compress&cs=tinysrgb&w=800", layout: 'list', options: [ { label: "18 a 29 anos", icon: "fa-bolt", value: "young" }, { label: "30 a 49 anos", icon: "fa-fire", value: "adult" }, { label: "50+ anos", icon: "fa-leaf", value: "senior" } ] },
+            { id: 'goal', title: "Seu objetivo principal?", subtitle: "Foco do protocolo.", image: "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=800&q=80", layout: 'grid-img', options: [ { label: "Secar Barriga", img: "https://images.unsplash.com/photo-1518310383802-640c2de311b2?auto=format&fit=crop&w=400&q=80", value: "loss" }, { label: "Ganhar Músculo", img: "https://images.unsplash.com/photo-1532384748853-8f54a8f476e2?auto=format&fit=crop&w=400&q=80", value: "gain" }, { label: "Definição / Saúde", img: "https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=400&q=80", value: "health" } ] },
+            { id: 'activity', title: "Como é o seu dia a dia?", subtitle: "Para calcularmos seu gasto calórico.", image: "https://images.unsplash.com/photo-1518459031867-a89b944bffe4?auto=format&fit=crop&w=800&q=80", layout: 'list', options: [ { label: "Sedentário (Trabalho sentado)", icon: "fa-chair", value: "sedentary" }, { label: "Leve (Caminhadas eventuais)", icon: "fa-person-walking", value: "light" }, { label: "Ativo (Treino/Trabalho físico)", icon: "fa-person-running", value: "active" } ] },
+            { id: 'experience', title: "Você já treina?", subtitle: "Para o Personal IA ajustar a carga.", image: "https://images.unsplash.com/photo-1590487988256-9ed24133863e?auto=format&fit=crop&w=800&q=80", layout: 'list', options: [ { label: "Nunca treinei / Iniciante", icon: "fa-baby", value: "beginner" }, { label: "Treino às vezes", icon: "fa-dumbbell", value: "intermediate" }, { label: "Já treino sério", icon: "fa-medal", value: "advanced" } ] },
+            { id: 'struggle', title: "O que mais te impede de evoluir?", subtitle: "Vamos identificar seu principal inimigo.", image: "https://images.pexels.com/photos/4164761/pexels-photo-4164761.jpeg?auto=compress&cs=tinysrgb&w=800", layout: 'list', options: [ { label: "Ansiedade / Como muito doce", icon: "fa-cookie-bite", value: "anxiety" }, { label: "Metabolismo Lento", icon: "fa-hourglass-half", value: "metabolism" }, { label: "Sem tempo / Cansaço", icon: "fa-battery-quarter", value: "tired" }, { label: "Começo e paro (Inconstância)", icon: "fa-person-walking-arrow-loop-left", value: "consistency" } ] },
+            { id: 'diet', title: "Como é sua rotina alimentar?", subtitle: "A IA precisa saber seus hábitos.", image: "https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=800&q=80", layout: 'list', options: [ { label: "Como muito na rua / Ifood", icon: "fa-motorcycle", value: "delivery" }, { label: "Pulo refeições / Como pouco", icon: "fa-ban", value: "skip" }, { label: "Gosto de comer bem", icon: "fa-utensils", value: "good" }, { label: "Tenho restrições", icon: "fa-leaf", value: "restricted" } ] },
+            { id: 'urgency', title: "Em quanto tempo quer ver resultados?", subtitle: "Última pergunta para o plano.", image: "https://images.unsplash.com/photo-1506784983877-45594efa4cbe?auto=format&fit=crop&w=800&q=80", layout: 'highlight', options: [ { label: "Para ontem (Urgente)", icon: "fa-bolt", value: "urgent" }, { label: "Em 30 dias", icon: "fa-calendar-day", value: "30days" }, { label: "Sem pressa", icon: "fa-mug-hot", value: "calm" } ] }
+        ];
+
+        let currentStep = 0;
+        let answers = {};
+
+        document.getElementById('total-steps').innerText = questions.length;
+        
+        // --- FUNÇÕES GLOBAIS ---
+        window.scrollToTop = function () { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+        window.scrollToOffer = function () {
+            document.getElementById('offer-card').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        window.startQuiz = function () {
+            window.scrollToTop();
+            document.getElementById('step-start').classList.add('hidden');
+            document.getElementById('step-quiz').classList.remove('hidden');
+            renderQuestion();
+        }
+
+        window.generateMealSample = async function () {
+            const btn = document.getElementById('btn-meal-sample');
+            const resultArea = document.getElementById('meal-result-area');
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> GERANDO...'; btn.disabled = true;
+            resultArea.classList.remove('hidden'); resultArea.innerHTML = "IA calculando...";
+            
+            if (!apiKey) { 
+                setTimeout(() => { 
+                    resultArea.innerHTML = `
+                        <div class="mb-2"><strong>Omelete Turbo:</strong> 3 claras + Espinafre...</div>
+                        <div class="border-t border-gray-600/50 pt-3 mt-1 text-center animate-pulse cursor-pointer" onclick="window.scrollToOffer()">
+                             <span class="text-[10px] bg-gfit-green/10 text-gfit-green border border-gfit-green/50 px-3 py-1.5 rounded-full font-bold shadow-lg shadow-green-900/20 hover:bg-gfit-green hover:text-black transition-colors">
+                                <i class="fa-solid fa-lock mr-1"></i> Desbloqueie a receita completa no Plano
+                            </span>
+                        </div>`; 
+                    btn.innerHTML = '<i class="fa-solid fa-check"></i> TEASER GERADO'; 
+                }, 1000); 
+                return; 
+            }
+            
+            const prompt = `Sugira APENAS O NOME de 1 refeição simples e 3 ingredientes principais para ${answers['goal'] ? answers['goal'].label : 'emagrecimento'}. NÃO dê modo de preparo ou quantidades. Seja muito breve (máximo 10 palavras).`;
+            
+            try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }) });
+                const data = await res.json(); 
+                const aiText = data.candidates[0].content.parts[0].text;
+                
+                resultArea.innerHTML = `
+                    <div class="mb-2 text-sm text-gray-300 font-medium">${marked.parse(aiText)}</div>
+                    <div class="content-locked relative h-12 mt-1">
+                         <p class="text-xs text-gray-500 blur-[3px] select-none">Modo de preparo: Misture tudo em uma tigela e leve ao fogo médio por 5 minutos. Vire e...</p>
+                    </div>
+                    <div class="border-t border-gray-600/50 pt-3 mt-1 text-center animate-pulse cursor-pointer" onclick="window.scrollToOffer()">
+                        <span class="text-[10px] bg-gfit-green/10 text-gfit-green border border-gfit-green/50 px-3 py-1.5 rounded-full font-bold shadow-lg shadow-green-900/20 hover:bg-gfit-green hover:text-black transition-colors">
+                            <i class="fa-solid fa-lock mr-1"></i> Desbloqueie a receita completa no Plano
+                        </span>
+                    </div>`;
+                
+                btn.innerHTML = '<i class="fa-solid fa-check"></i> PRÉVIA GERADA'; 
+                btn.disabled = false;
+            } catch (e) { 
+                resultArea.innerText = "Erro na conexão."; 
+                btn.disabled = false; 
+            }
+        }
+
+        window.askGemini = async function (question) {
+            if(!apiKey) { alert("Configure a API Key no código para usar o Chat IA!"); return; }
+            const prompt = `Usuário perguntou: "${question}". Responda em 1 frase curta e motivadora vendendo o GFIT.`;
+            try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }) });
+                const data = await res.json(); alert("🤖 GFIT IA Responde:\n\n" + data.candidates[0].content.parts[0].text);
+            } catch (e) { alert("Erro na conexão IA."); }
+        }
+
+        // --- LÓGICA INTERNA ---
+        function renderQuestion() {
+            window.scrollToTop();
+            const q = questions[currentStep];
+            const container = document.getElementById('options-grid');
+            const imgEl = document.getElementById('question-image');
+
+            document.getElementById('step-number').innerText = currentStep + 1;
+            
+            imgEl.style.display = 'block';
+            imgEl.src = q.image;
+            
+            const titleEl = document.getElementById('question-title');
+            titleEl.innerText = q.title;
+            titleEl.style.animation = 'none'; titleEl.offsetHeight; titleEl.style.animation = null;
+            
+            document.getElementById('question-subtitle').innerText = q.subtitle;
+            container.innerHTML = '';
+            
+            const pct = ((currentStep + 1) / questions.length) * 100;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+
+            if (q.layout === 'grid-img') {
+                if (q.id === 'gender') { container.className = "grid grid-cols-2 gap-4 w-full max-w-sm mx-auto"; } 
+                else { container.className = "grid grid-cols-1 md:grid-cols-3 gap-4"; }
+
+                q.options.forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.className = "relative h-36 md:h-48 rounded-2xl overflow-hidden border-2 border-gray-800 bg-gray-800 shadow-lg group transition-transform hover:scale-[1.02] flex items-center justify-center text-center";
+                    btn.onclick = () => nextStep(q.id, opt.value, opt.label);
+                    btn.innerHTML = `
+                        <img src="${opt.img}" class="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:opacity-90 transition duration-500" onerror="this.onerror=null; this.parentNode.style.backgroundColor='#1f2937'; this.style.display='none'">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div>
+                        <div class="relative z-10 p-2">
+                            ${q.id === 'gender' ? `<i class="fa-solid ${opt.value === 'male' ? 'fa-mars' : 'fa-venus'} text-4xl text-white mb-2 drop-shadow-md"></i>` : ''}
+                            <span class="text-lg font-black text-white uppercase drop-shadow-md">${opt.label}</span>
+                        </div>`;
+                    container.appendChild(btn);
+                });
+            } else if (q.layout === 'grid-text') {
+                 container.className = "grid grid-cols-2 gap-3";
+                 q.options.forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.className = `option-card w-full p-6 rounded-xl border border-gray-700 bg-gray-800/50 flex flex-col items-center gap-2 hover:bg-gray-700 transition-all`;
+                    btn.onclick = () => nextStep(q.id, opt.value, opt.label);
+                    btn.innerHTML = `<div class="text-3xl text-gfit-green mb-1"><i class="fa-solid ${opt.icon}"></i></div><span class="font-bold text-gray-200 text-sm text-center">${opt.label}</span>`;
+                    container.appendChild(btn);
+                 });
+            } else {
+                container.className = "flex flex-col gap-3";
+                q.options.forEach(opt => {
+                    const isHighlight = q.layout === 'highlight' && opt.value === 'urgent';
+                    const borderClass = isHighlight ? 'border-gfit-green bg-green-900/20' : 'border-gray-700 bg-gray-800/50';
+                    const iconColor = isHighlight ? 'text-gfit-green' : 'text-gray-400';
+                    
+                    const btn = document.createElement('button');
+                    btn.className = `option-card w-full p-4 rounded-xl border ${borderClass} flex items-center gap-4 hover:bg-gray-700 transition-all`;
+                    btn.onclick = () => nextStep(q.id, opt.value, opt.label);
+                    btn.innerHTML = `<div class="w-10 h-10 rounded-full bg-gray-900 flex items-center justify-center ${iconColor} text-lg border border-gray-700"><i class="fa-solid ${opt.icon}"></i></div><span class="font-bold text-gray-200 text-sm text-left flex-1">${opt.label}</span><i class="fa-solid fa-chevron-right text-gray-600 text-xs"></i>`;
+                    container.appendChild(btn);
+                });
+            }
+        }
+
+        function nextStep(id, val, label) {
+            answers[id] = { val, label };
+            currentStep++;
+            if (currentStep < questions.length) { setTimeout(() => renderQuestion(), 200); } 
+            else { startLoading(); }
+        }
+
+        async function callGeminiDiagnosis() {
+            if (!apiKey) return getDefaultText();
+            const prompt = `Atue como personal trainer sênior. Perfil: ${answers['gender'].label}, ${answers['age'].label}, ${answers['goal'].label}. Dificuldade: ${answers['struggle'].label}. Gere um diagnóstico dividido exatamente assim: PARTE 1: O ALERTA (Dor). Explique em APENAS 2 frases curtas por que o erro "${answers['struggle'].label}" trava os resultados. Seja alarmante. ---SPLIT--- PARTE 2: A SOLUÇÃO GFIT (Otimismo). Explique em APENAS 2 frases curtas e inspiradoras como o GFIT resolve isso fácil. Use tom leve e emojis.`;
+            try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }) });
+                const data = await res.json(); 
+                return data.candidates[0].content.parts[0].text;
+            } catch (e) { return getDefaultText(); }
+        }
+
+        async function generateTimeline() {
+            if (!apiKey) return getDefaultTimeline();
+            const prompt = `Para um usuário ${answers['gender'].label} de ${answers['age'].label} querendo ${answers['goal'].label} em modo ${answers['urgency'].label}: Crie 3 bullet points curtos de timeline de resultados: - Semana 1: Sensação física. - Semana 2: Mudança visual. - Semana 4: Resultado consolidado. Use emojis. Resposta crua em Markdown.`;
+            try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }) });
+                const data = await res.json(); return data.candidates[0].content.parts[0].text;
+            } catch (e) { return getDefaultTimeline(); }
+        }
+
+        function getDefaultText() { return `PARTE 1: ALERTA\nSeu metabolismo está travado por causa de ${answers['struggle'].label}.\n---SPLIT---\nPARTE 2: SOLUÇÃO\nO GFIT destrava isso em 24h com o protocolo WhatsApp.`; }
+        
+        function getDefaultTimeline() {
+            return `<div class="timeline-item"><div class="timeline-dot"></div><strong>Semana 1:</strong> Desinchaço visível e mais energia.</div><div class="timeline-item"><div class="timeline-dot"></div><strong>Semana 2:</strong> Roupas começando a folgar.</div><div class="timeline-item"><div class="timeline-dot"></div><strong>Semana 4:</strong> Metabolismo acelerado e nova identidade.</div>`;
+        }
+
+        function startLoading() {
+            document.getElementById('step-quiz').classList.add('hidden');
+            document.getElementById('step-loading').classList.remove('hidden');
+            
+            const logs = ["Conectando Servidor...", "Identificando Biotipo...", "Calculando Score Metabólico...", "Gerando Cronograma...", "Finalizando..."];
+            let i = 0;
+            const bar = document.getElementById('loading-bar');
+            setTimeout(() => bar.style.width = "100%", 100);
+
+            const aiDiagnosis = callGeminiDiagnosis();
+            const aiTimeline = generateTimeline();
+            metabolicScore = Math.floor(Math.random() * (48 - 32 + 1)) + 32;
+
+            const int = setInterval(() => {
+                if(i < logs.length) document.getElementById('loading-log').innerText = logs[i++];
+                else { 
+                    clearInterval(int); 
+                    Promise.all([aiDiagnosis, aiTimeline]).then(values => {
+                        aiDiagnosisText = values[0];
+                        aiTimelineText = values[1];
+                        showResult();
+                    });
+                }
+            }, 1000);
+        }
+
+        function showResult() {
+            window.scrollToTop();
+            document.getElementById('step-loading').classList.add('hidden');
+            document.getElementById('step-result').classList.remove('hidden');
+            startTimer(); 
+            animateScore();
+
+            const alertEl = document.getElementById('ai-alert-content');
+            const solutionEl = document.getElementById('ai-solution-content');
+            const timeEl = document.getElementById('ai-timeline-container');
+            
+            let parts = aiDiagnosisText.split("---SPLIT---");
+            let alertText = parts[0] || "Analisando perfil...";
+            let solutionText = parts[1] || "Gerando solução personalizada...";
+            
+            alertText = alertText.replace(/PARTE 1:.*(\n|$)/i, "").trim();
+            solutionText = solutionText.replace(/PARTE 2:.*(\n|$)/i, "").trim();
+
+            alertEl.innerHTML = marked.parse(alertText);
+            solutionEl.innerHTML = marked.parse(solutionText);
+            
+            if(!apiKey) timeEl.innerHTML = aiTimelineText; 
+            else timeEl.innerHTML = marked.parse(aiTimelineText);
+        }
+        
+        function animateScore() {
+            let val = 0;
+            const el = document.getElementById('score-value');
+            const circle = document.getElementById('score-circle');
+            const int = setInterval(() => {
+                if (val >= metabolicScore) { clearInterval(int); } 
+                else {
+                    val++;
+                    el.innerText = val + "%";
+                    circle.style.background = `conic-gradient(#ef4444 ${val * 3.6}deg, #374151 0deg)`;
+                }
+            }, 30);
+        }
+
+        function startTimer() {
+            let time = 900; const el = document.getElementById('timer');
+            setInterval(() => { if(time > 0) { time--; let m = Math.floor(time/60).toString().padStart(2,'0'); let s = (time%60).toString().padStart(2,'0'); el.innerText = `${m}:${s}`; } }, 1000);
+        }
+
+        function startSocialProof() {
+            const notif = document.getElementById('social-notification');
+            const names = ["Bruna S.", "Felipe M.", "Juliana C.", "Pedro H.", "Larissa A.", "Gustavo T."];
+            
+            function show() {
+                const name = names[Math.floor(Math.random() * names.length)];
+                document.getElementById('notif-name').innerText = name;
+                document.getElementById('notif-time').innerText = Math.floor(Math.random() * 5) + 1;
+                const gender = name.includes('a') || name.includes('Larissa') || name.includes('Juliana') || name.includes('Bruna') ? 'women' : 'men';
+                document.getElementById('notif-img').src = `https://randomuser.me/api/portraits/${gender}/${Math.floor(Math.random()*50)}.jpg`;
+                
+                notif.classList.add('show');
+                setTimeout(() => { notif.classList.remove('show'); }, 4500);
+                setTimeout(show, Math.random() * 7000 + 8000);
+            }
+            setTimeout(show, 2500);
+        }
+
+        function checkScroll() {
+            const stickyBtn = document.getElementById('sticky-cta');
+            if (window.scrollY > 300) {
+                stickyBtn.classList.add('visible');
+                document.body.classList.add('has-sticky-cta');
+            } else {
+                stickyBtn.classList.remove('visible');
+                document.body.classList.remove('has-sticky-cta');
+            }
+        }
+        
+        window.addEventListener('scroll', checkScroll);
+        window.onload = function() { startSocialProof(); };
+    </script>
+</body>
+</html>
